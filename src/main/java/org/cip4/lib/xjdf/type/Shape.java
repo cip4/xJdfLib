@@ -1,5 +1,8 @@
 package org.cip4.lib.xjdf.type;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.Locale;
 
 /**
@@ -49,7 +52,12 @@ public final class Shape extends AbstractXJdfType<String, Shape> {
      * @param y The height.
      * @param z The depth.
      */
-    public Shape(float x, float y, float z) {
+    @JsonCreator
+    public Shape(
+        @JsonProperty(value = "x", required = true) float x,
+        @JsonProperty(value = "y", required = true) float y,
+        @JsonProperty(value = "z", required = true) float z
+    ) {
 
         // init class
         this.x = x;

@@ -1,5 +1,9 @@
 package org.cip4.lib.xjdf.type;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.Locale;
 
 /**
@@ -11,6 +15,10 @@ import java.util.Locale;
  * @author stefan.meissner
  * @author michel.hartmann
  */
+@JsonIgnoreProperties(
+    value = {"width", "height", "size", "lowerLeft", "lowerRight", "upperRight", "upperLeft"},
+    allowGetters = true
+)
 public final class Rectangle extends AbstractXJdfType<String, Rectangle> {
 
     private static final long serialVersionUID = 1L;
@@ -52,7 +60,13 @@ public final class Rectangle extends AbstractXJdfType<String, Rectangle> {
      * @param urx Upper-right x.
      * @param ury Upper-right y.
      */
-    public Rectangle(float llx, float lly, float urx, float ury) {
+    @JsonCreator
+    public Rectangle(
+        @JsonProperty(value = "llx", required = true) float llx,
+        @JsonProperty(value = "lly", required = true) float lly,
+        @JsonProperty(value = "urx", required = true) float urx,
+        @JsonProperty(value = "ury", required = true) float ury
+    ) {
 
         // init class
         this.llx = llx;

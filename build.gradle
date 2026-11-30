@@ -163,6 +163,7 @@ tasks.named('processResources', ProcessResources) {
 dependencies {
     api libs.jakartaXmlBindApi
     compileOnlyApi libs.jetbrainsAnnotations
+    compileOnlyApi libs.jacksonAnnotations
     implementation libs.jaxbRuntime
     compileOnly libs.jakartaAnnotationApi
     implementation libs.commonsLang3
@@ -173,6 +174,9 @@ dependencies {
     testRuntimeOnly libs.junitPlatformLauncher
     testImplementation libs.mockitoCore
     testImplementation libs.junitPioneer
+    testImplementation libs.jacksonDatabind3
+    testImplementation libs.jacksonDatabind2
+    testImplementation libs.jacksonJsr310
 
     xjc libs.jaxbCore
     xjc libs.jaxbXjc

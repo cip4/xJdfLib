@@ -1,6 +1,11 @@
 package org.cip4.lib.xjdf.type;
 
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.text.ParseException;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -14,6 +19,7 @@ import java.util.GregorianCalendar;
 /**
  * Implementation of the XJDF DateTime data type.
  */
+@JsonIgnoreProperties(value = "calendar", allowGetters = true)
 public final class DateTime extends AbstractXJdfType<String, DateTime> {
 
     private static final long serialVersionUID = 1L;
@@ -34,7 +40,12 @@ public final class DateTime extends AbstractXJdfType<String, DateTime> {
      *
      * @param zonedDateTime The zoned date time.
      */
-    public DateTime(ZonedDateTime zonedDateTime) {
+    @JsonCreator
+    public DateTime(
+        @JsonProperty(value = "zonedDateTime", required = true)
+        @JsonFormat(without = JsonFormat.Feature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE)
+        ZonedDateTime zonedDateTime
+    ) {
         this.zonedDateTime = zonedDateTime;
     }
 

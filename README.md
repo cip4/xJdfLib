@@ -287,57 +287,16 @@ The resulting ZIP package contains `root.xjmf`, the XJDF document and the refere
 
 ![ZIP package structure](docs/zip-structure.png)
 
-## Optional: JSON support
+## JSON support
 
-The XJDF value types (`XYPair`, `Rectangle`, `Matrix`, `Shape`, `DateTime`, `Duration`, `URI` and `IntegerList`) are
-immutable JAXB value objects. Their fields are final and they have no setters, so a JSON library cannot restore them
-without help: a Jackson 3 mapper without the module below creates the values through the no-argument constructors and
-silently returns defaults, for example a `Rectangle` at `0 0 0 0` or the identity `Matrix`.
+The value types (`XYPair`, `Rectangle`, `Matrix`, `Shape`, `DateTime`, `Duration`, `URI`, `IntegerList`) carry
+`com.fasterxml.jackson.annotation` annotations and round-trip with Jackson 2 and 3 without configuration. The only
+added dependency is `jackson-annotations` (compile-only for Gradle, compile scope for Maven); without Jackson on the
+classpath the annotations are ignored.
 
-Add the companion artifact when you exchange XJDF values as JSON:
-
-```groovy
-implementation 'org.cip4.lib.xjdf:xJdfLib:2.3.+'
-implementation 'org.cip4.lib.xjdf:xJdfLib-jackson3:2.3.+'
-```
-
-The artifact registers itself as a Jackson 3 `JacksonModule` service. Mappers that discover modules pick it up without
-any configuration; Spring Boot 4 does this for its auto-configured mapper. A mapper built by hand only discovers
-modules when asked to, so either enable discovery or add the module explicitly:
-
-```java
-JsonMapper discovered = JsonMapper.builder()
-    .findAndAddModules()
-    .build();
-
-JsonMapper explicit = JsonMapper.builder()
-    .addModule(new XJdfValueModule())
-    .build();
-```
-
-A plain `JsonMapper.builder().build()` does neither and still returns default values.
-
-The module only registers deserializers. Serialization keeps the shape of the value's getters, so the JSON produced
-before the module existed does not change. The following input forms are accepted:
-
-| Type | Input |
-| --- | --- |
-| `XYPair` | `"1.0 2.0"`, `[1.0, 2.0]`, `{"x": 1.0, "y": 2.0}` |
-| `Matrix` | `"1 0 0 1 0 0"`, a six element array, `{"a": 1.0, ..., "ty": 0.0}` |
-| `Shape` | `"1 2 3"`, an array of one to three values, `{"x": 1.0, "y": 2.0, "z": 3.0}` |
-| `Rectangle` | `"1 2 3 4"`, a four element array, `{"llx": 1.0, "lly": 2.0, "urx": 3.0, "ury": 4.0}` |
-| `DateTime` | an xs:dateTime string, an epoch millis number, the object Jackson writes |
-| `Duration` | an xs:duration string, the object Jackson writes |
-| `URI` | a URI string, `{"uri": "https://example.org/a"}` |
-| `IntegerList` | `"1 2 3"`, `[1, 2, 3]`, `{"list": [1, 2, 3]}` |
-
-Malformed values fail with a `DatabindException` that names the type instead of producing a default value. The derived
-`Rectangle` properties (`width`, `height`, `size`, `lowerLeft`, ...) are ignored during deserialization because they
-follow from the four coordinates. `IDREF` is not supported: it references another element of the document instead of
-holding a value.
-
-JSON written by Jackson 3 is not byte identical to JSON written by Jackson 2, because Jackson 3 orders object
-properties alphabetically. The documents are equivalent.
+The JSON follows the getters. Missing properties fail instead of producing defaults. Derived properties (`Rectangle`
+sizes and corners, `DateTime.calendar`) are written but ignored when reading. With Jackson 2, `DateTime` needs
+`jackson-datatype-jsr310` and `WRITE_DATES_AS_TIMESTAMPS` disabled to keep its offset. `IDREF` is not supported.
 
 ## Development
 
@@ -350,15 +309,11 @@ Build and test with the Gradle wrapper (JDK 21):
 ./gradlew test --tests "org.cip4.lib.xjdf.type.*"
 ```
 
-The build is a multi-project build. The root project is the core library; `xJdfLib-jackson3` is the optional Jackson 3
-companion. Use `:xJdfLib-jackson3:test` to run only the module tests.
-
 JAXB classes are generated from `jdfschema_2_x.xsd` and `binding.xjb` into `src/generated`; never edit them by hand.
 
 ## Maintainers: release a version
 
-Pushing a `X.Y.Z` tag builds, publishes to the Central Maven Repository and creates a GitHub release. The tag publishes
-both artifacts, `xJdfLib` and `xJdfLib-jackson3`, under the same version.
+Pushing a `X.Y.Z` tag builds, publishes to the Central Maven Repository and creates a GitHub release:
 
 ```bash
 git tag -a 2.3.18 -m "Release 2.3.18"
