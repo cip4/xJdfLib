@@ -1,6 +1,9 @@
 package org.cip4.lib.xjdf.type;
 
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.net.URISyntaxException;
 
 /**
@@ -38,7 +41,8 @@ public final class URI extends AbstractXJdfType<String, URI> {
      *
      * @param uri Source uri of the file, may be null.
      */
-    public URI(final java.net.URI uri) {
+    @JsonCreator
+    public URI(@JsonProperty("uri") final java.net.URI uri) {
         this.uri = uri == null ? null : uri.normalize();
     }
 

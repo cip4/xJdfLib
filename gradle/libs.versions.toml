@@ -8,10 +8,11 @@ commonsLang3 = "3.22.0"
 reflections = "0.10.2"
 jetbrainsAnnotations = "26.1.0"
 
-# Published as the jackson-databind version of xJdfLib-jackson3. Kept at the version Spring Boot 4.1 manages, so the
-# main consumers (Boot 4 services) do not get a newer Jackson than their BOM; consumers can always override it.
+# The value types carry com.fasterxml.jackson.annotation annotations, which Jackson 2 and Jackson 3 share. The
+# annotations are compile-only; they are ignored at runtime when Jackson is not on the classpath.
+jacksonAnnotations = "2.21"
+# Jackson 2 and 3 are only used by the tests to verify the JSON round trip with both major versions.
 jackson3 = "3.1.8"
-# Jackson 2 is only used by the tests as the reference for the JSON shape produced before this module existed.
 jackson2 = "2.21.9"
 
 junit = "5.14.4"
@@ -33,8 +34,10 @@ commonsLang3 = { module = "org.apache.commons:commons-lang3", version.ref = "com
 reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
 jetbrainsAnnotations = { module = "org.jetbrains:annotations", version.ref = "jetbrainsAnnotations" }
 
+jacksonAnnotations = { module = "com.fasterxml.jackson.core:jackson-annotations", version.ref = "jacksonAnnotations" }
 jacksonDatabind3 = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson3" }
 jacksonDatabind2 = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson2" }
+jacksonJsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson2" }
 
 junitBom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junitJupiter = { module = "org.junit.jupiter:junit-jupiter" }

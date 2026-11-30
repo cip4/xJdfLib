@@ -2,6 +2,9 @@ package org.cip4.lib.xjdf.type;
 
 
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.math.BigDecimal;
 import java.time.Period;
 
@@ -158,6 +161,37 @@ public final class Duration extends AbstractXJdfType<String, Duration> {
         this.second = second;
         this.fractionalSecond = BigDecimal.ZERO;
         this.negative = false;
+    }
+
+    /**
+     * Restores a duration from the JSON properties written by Jackson.
+     *
+     * @throws IllegalArgumentException in case a component is negative or the fractional seconds are not in [0, 1).
+     */
+    @JsonCreator
+    private Duration(
+        @JsonProperty(value = "year", required = true) int year,
+        @JsonProperty(value = "month", required = true) int month,
+        @JsonProperty(value = "day", required = true) int day,
+        @JsonProperty(value = "hour", required = true) int hour,
+        @JsonProperty(value = "minute", required = true) int minute,
+        @JsonProperty(value = "second", required = true) int second,
+        @JsonProperty(value = "fractionalSecond", required = true) BigDecimal fractionalSecond,
+        @JsonProperty(value = "negative", required = true) boolean negative
+    ) {
+        if ((year | month | day | hour | minute | second) < 0
+            || fractionalSecond.signum() < 0 || fractionalSecond.compareTo(BigDecimal.ONE) >= 0) {
+            throw new IllegalArgumentException("Invalid duration components.");
+        }
+
+        this.year = year;
+        this.month = month;
+        this.day = day;
+        this.hour = hour;
+        this.minute = minute;
+        this.second = second;
+        this.fractionalSecond = fractionalSecond;
+        this.negative = negative;
     }
 
     private static int parseGroup(final java.util.regex.Matcher matcher, final String group) {

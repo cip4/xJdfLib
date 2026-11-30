@@ -1,5 +1,8 @@
 package org.cip4.lib.xjdf.type;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.Locale;
 
 /**
@@ -61,7 +64,15 @@ public final class Matrix extends AbstractXJdfType<String, Matrix> {
      * @param tx The x translation in points.
      * @param ty The y translation in points.
      */
-    public Matrix(float a, float b, float c, float d, float tx, float ty) {
+    @JsonCreator
+    public Matrix(
+        @JsonProperty(value = "a", required = true) float a,
+        @JsonProperty(value = "b", required = true) float b,
+        @JsonProperty(value = "c", required = true) float c,
+        @JsonProperty(value = "d", required = true) float d,
+        @JsonProperty(value = "tx", required = true) float tx,
+        @JsonProperty(value = "ty", required = true) float ty
+    ) {
 
         // init class
         this.a = a;

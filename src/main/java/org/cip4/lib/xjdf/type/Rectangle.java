@@ -1,5 +1,9 @@
 package org.cip4.lib.xjdf.type;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.Locale;
 
 /**
@@ -23,20 +27,6 @@ public final class Rectangle extends AbstractXJdfType<String, Rectangle> {
 
     private final float ury;
 
-    private final float width;
-
-    private final float height;
-
-    private final XYPair size;
-
-    private final XYPair lowerLeft;
-
-    private final XYPair lowerRight;
-
-    private final XYPair upperRight;
-
-    private final XYPair upperLeft;
-
     /**
      * Default constructor.
      */
@@ -52,22 +42,19 @@ public final class Rectangle extends AbstractXJdfType<String, Rectangle> {
      * @param urx Upper-right x.
      * @param ury Upper-right y.
      */
-    public Rectangle(float llx, float lly, float urx, float ury) {
+    @JsonCreator
+    public Rectangle(
+        @JsonProperty(value = "llx", required = true) float llx,
+        @JsonProperty(value = "lly", required = true) float lly,
+        @JsonProperty(value = "urx", required = true) float urx,
+        @JsonProperty(value = "ury", required = true) float ury
+    ) {
 
         // init class
         this.llx = llx;
         this.lly = lly;
         this.urx = urx;
         this.ury = ury;
-
-        // compute derived values once
-        this.width = urx - llx;
-        this.height = ury - lly;
-        this.size = new XYPair(width, height);
-        this.lowerLeft = new XYPair(llx, lly);
-        this.lowerRight = new XYPair(urx, lly);
-        this.upperRight = new XYPair(urx, ury);
-        this.upperLeft = new XYPair(llx, ury);
     }
 
     /**
@@ -175,56 +162,63 @@ public final class Rectangle extends AbstractXJdfType<String, Rectangle> {
      * Returns the width of the rectangle.
      * @return The rectangles width.
      */
+    @JsonIgnore
     public float getWidth() {
-        return width;
+        return urx - llx;
     }
 
     /**
      * Returns the height of the rectangle.
      * @return The rectangles height.
      */
+    @JsonIgnore
     public float getHeight() {
-        return height;
+        return ury - lly;
     }
 
     /**
      * Returns the size of the rectangle.
      * @return The rectangles size.
      */
+    @JsonIgnore
     public XYPair getSize() {
-        return size;
+        return new XYPair(getWidth(), getHeight());
     }
 
     /**
      * Returns the lower left point as XYPair.
      * @return lower left as XYPair object.
      */
+    @JsonIgnore
     public XYPair getLowerLeft() {
-        return lowerLeft;
+        return new XYPair(llx, lly);
     }
 
     /**
      * Returns the lower right point as XYPair.
      * @return lower right as XYPair object.
      */
+    @JsonIgnore
     public XYPair getLowerRight() {
-        return lowerRight;
+        return new XYPair(urx, lly);
     }
 
     /**
      * Returns the upper right point as XYPair.
      * @return upper right as XYPair object.
      */
+    @JsonIgnore
     public XYPair getUpperRight() {
-        return upperRight;
+        return new XYPair(urx, ury);
     }
 
     /**
      * Returns the upper left point as XYPair.
      * @return upper left as XYPair object.
      */
+    @JsonIgnore
     public XYPair getUpperLeft() {
-        return upperLeft;
+        return new XYPair(llx, ury);
     }
 
     /**

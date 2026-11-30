@@ -1,6 +1,11 @@
 package org.cip4.lib.xjdf.type;
 
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.text.ParseException;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -34,7 +39,12 @@ public final class DateTime extends AbstractXJdfType<String, DateTime> {
      *
      * @param zonedDateTime The zoned date time.
      */
-    public DateTime(ZonedDateTime zonedDateTime) {
+    @JsonCreator
+    public DateTime(
+        @JsonProperty(value = "zonedDateTime", required = true)
+        @JsonFormat(without = JsonFormat.Feature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE)
+        ZonedDateTime zonedDateTime
+    ) {
         this.zonedDateTime = zonedDateTime;
     }
 
@@ -154,6 +164,7 @@ public final class DateTime extends AbstractXJdfType<String, DateTime> {
      * @deprecated Use {@link #getZonedDateTime()} instead; it will be removed in a future release.
      */
     @Deprecated(since = "2.3", forRemoval = true)
+    @JsonIgnore
     public final Calendar getCalendar() {
         return GregorianCalendar.from(this.zonedDateTime);
     }

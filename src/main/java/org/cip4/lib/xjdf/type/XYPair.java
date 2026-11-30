@@ -1,6 +1,9 @@
 package org.cip4.lib.xjdf.type;
 
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.Locale;
 
 /**
@@ -36,7 +39,9 @@ public final class XYPair extends AbstractXJdfType<String, XYPair> {
     /**
      * Custom constructor, accepting several values for initializing.
      */
-    public XYPair(float x, float y) {
+    @JsonCreator
+    public XYPair(@JsonProperty(value = "x", required = true) float x,
+                  @JsonProperty(value = "y", required = true) float y) {
 
         // init class
         this.x = x;

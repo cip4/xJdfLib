@@ -1,5 +1,8 @@
 package org.cip4.lib.xjdf.type;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.List;
 
 /**
@@ -32,7 +35,8 @@ public final class IntegerList extends AbstractList<Integer> {
      *
      * @param list The list values. The list is copied.
      */
-    public IntegerList(List<Integer> list) {
+    @JsonCreator
+    public IntegerList(@JsonProperty(value = "list", required = true) List<Integer> list) {
 
         super(list);
     }
