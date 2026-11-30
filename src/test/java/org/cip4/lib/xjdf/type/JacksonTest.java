@@ -84,7 +84,7 @@ public class JacksonTest {
     }
 
     /**
-     * The JSON written before the annotations were added, as produced by the getters of each type.
+     * The JSON written for each type.
      *
      * @return The value and its expected JSON.
      */
@@ -93,44 +93,44 @@ public class JacksonTest {
             Arguments.of(new XYPair(1.5f, 2.5f), "{\"x\":1.5,\"y\":2.5}"),
             Arguments.of(new Matrix(1, 2, 3, 4, 5, 6), "{\"a\":1.0,\"b\":2.0,\"c\":3.0,\"d\":4.0,\"tx\":5.0,\"ty\":6.0}"),
             Arguments.of(new Shape(1, 2, 3), "{\"x\":1.0,\"y\":2.0,\"z\":3.0}"),
-            Arguments.of(new Rectangle(1, 2, 3, 4),
-                "{\"llx\":1.0,\"lly\":2.0,\"urx\":3.0,\"ury\":4.0,\"width\":2.0,\"height\":2.0,"
-                    + "\"size\":{\"x\":2.0,\"y\":2.0},\"lowerLeft\":{\"x\":1.0,\"y\":2.0},"
-                    + "\"lowerRight\":{\"x\":3.0,\"y\":2.0},\"upperRight\":{\"x\":3.0,\"y\":4.0},"
-                    + "\"upperLeft\":{\"x\":1.0,\"y\":4.0}}"),
+            Arguments.of(new Rectangle(1, 2, 3, 4), "{\"llx\":1.0,\"lly\":2.0,\"urx\":3.0,\"ury\":4.0}"),
             Arguments.of(new Duration("-P1DT0.5S"),
                 "{\"year\":0,\"month\":0,\"day\":1,\"hour\":0,\"minute\":0,\"second\":0,"
                     + "\"fractionalSecond\":0.5,\"negative\":true}"),
             Arguments.of(new URI("https://example.org/a/../b"), "{\"uri\":\"https://example.org/b\"}"),
             Arguments.of(new IntegerList(1, 2, 3), "{\"list\":[1,2,3]}"),
             Arguments.of(new DateTime(2020, 1, 2, 3, 4, 5, 250, ZoneId.of("UTC")),
-                "{\"calendar\":\"2020-01-02T03:04:05.250Z\",\"zonedDateTime\":\"2020-01-02T03:04:05.25Z\"}")
+                "{\"zonedDateTime\":\"2020-01-02T03:04:05.25Z\"}")
         );
     }
 
     @ParameterizedTest
     @MethodSource("shapes")
-    public void jsonShapeIsUnchanged(final Object value, final String expected) throws Exception {
+    public void jsonShape(final Object value, final String expected) throws Exception {
         assertEquals(JACKSON_3.readTree(expected), JACKSON_3.readTree(JACKSON_3.writeValueAsString(value)));
-
-        final com.fasterxml.jackson.databind.JsonNode expected2 = JACKSON_2.readTree(expected);
-        final com.fasterxml.jackson.databind.JsonNode actual2 = JACKSON_2.readTree(JACKSON_2.writeValueAsString(value));
-
-        if (value instanceof DateTime) {
-            // Jackson 2 formats the deprecated calendar property with its own date format, e.g. "+00:00" for "Z".
-            assertEquals(expected2.get("zonedDateTime"), actual2.get("zonedDateTime"));
-        } else {
-            assertEquals(expected2, actual2);
-        }
+        assertEquals(JACKSON_2.readTree(expected), JACKSON_2.readTree(JACKSON_2.writeValueAsString(value)));
     }
 
-    @Test
-    public void derivedRectanglePropertiesAreIgnored() throws Exception {
-        final String json = "{\"llx\":1.0,\"lly\":2.0,\"urx\":3.0,\"ury\":4.0,\"width\":99.0,\"height\":99.0,"
-            + "\"size\":{\"x\":99.0,\"y\":99.0},\"lowerLeft\":{\"x\":99.0,\"y\":99.0}}";
+    /**
+     * JSON written by earlier versions with derived properties, which must be ignored when reading.
+     *
+     * @return The expected value and the JSON.
+     */
+    public static Stream<Arguments> derived() throws Exception {
+        return Stream.of(
+            Arguments.of(new Rectangle(1, 2, 3, 4),
+                "{\"llx\":1.0,\"lly\":2.0,\"urx\":3.0,\"ury\":4.0,\"width\":99.0,\"height\":99.0,"
+                    + "\"size\":{\"x\":99.0,\"y\":99.0},\"lowerLeft\":{\"x\":99.0,\"y\":99.0}}"),
+            Arguments.of(new DateTime(2020, 1, 2, 3, 4, 5, 250, ZoneId.of("UTC")),
+                "{\"calendar\":\"1999-01-01T00:00:00.000Z\",\"zonedDateTime\":\"2020-01-02T03:04:05.25Z\"}")
+        );
+    }
 
-        assertEquals(new Rectangle(1, 2, 3, 4), JACKSON_3.readValue(json, Rectangle.class));
-        assertEquals(new Rectangle(1, 2, 3, 4), JACKSON_2.readValue(json, Rectangle.class));
+    @ParameterizedTest
+    @MethodSource("derived")
+    public void derivedPropertiesAreIgnored(final Object expected, final String json) throws Exception {
+        assertEquals(expected, JACKSON_3.readValue(json, expected.getClass()));
+        assertEquals(expected, JACKSON_2.readValue(json, expected.getClass()));
     }
 
     /**

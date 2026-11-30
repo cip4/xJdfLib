@@ -3,7 +3,7 @@ package org.cip4.lib.xjdf.type;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.text.ParseException;
@@ -19,7 +19,6 @@ import java.util.GregorianCalendar;
 /**
  * Implementation of the XJDF DateTime data type.
  */
-@JsonIgnoreProperties(value = "calendar", allowGetters = true)
 public final class DateTime extends AbstractXJdfType<String, DateTime> {
 
     private static final long serialVersionUID = 1L;
@@ -165,6 +164,7 @@ public final class DateTime extends AbstractXJdfType<String, DateTime> {
      * @deprecated Use {@link #getZonedDateTime()} instead; it will be removed in a future release.
      */
     @Deprecated(since = "2.3", forRemoval = true)
+    @JsonIgnore
     public final Calendar getCalendar() {
         return GregorianCalendar.from(this.zonedDateTime);
     }

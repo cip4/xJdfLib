@@ -294,8 +294,8 @@ The value types (`XYPair`, `Rectangle`, `Matrix`, `Shape`, `DateTime`, `Duration
 added dependency is `jackson-annotations` (compile-only for Gradle, compile scope for Maven); without Jackson on the
 classpath the annotations are ignored.
 
-The JSON follows the getters. Missing properties fail instead of producing defaults. Derived properties (`Rectangle`
-sizes and corners, `DateTime.calendar`) are written but ignored when reading. With Jackson 2, `DateTime` needs
+The JSON holds the stored values only: derived getters (`Rectangle` sizes and corners, `DateTime.calendar`) are
+neither written nor read. Missing properties fail instead of producing defaults. With Jackson 2, `DateTime` needs
 `jackson-datatype-jsr310` and `WRITE_DATES_AS_TIMESTAMPS` disabled to keep its offset. `IDREF` is not supported.
 
 ## Development
