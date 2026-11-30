@@ -8,6 +8,12 @@ commonsLang3 = "3.22.0"
 reflections = "0.10.2"
 jetbrainsAnnotations = "26.1.0"
 
+# Published as the jackson-databind version of xJdfLib-jackson3. Kept at the version Spring Boot 4.1 manages, so the
+# main consumers (Boot 4 services) do not get a newer Jackson than their BOM; consumers can always override it.
+jackson3 = "3.1.8"
+# Jackson 2 is only used by the tests as the reference for the JSON shape produced before this module existed.
+jackson2 = "2.21.9"
+
 junit = "5.14.4"
 mockito = "5.24.0"
 junitPioneer = "2.3.0"
@@ -26,6 +32,9 @@ jaxbRuntime = { module = "org.glassfish.jaxb:jaxb-runtime", version.ref = "jaxbR
 commonsLang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commonsLang3" }
 reflections = { module = "org.reflections:reflections", version.ref = "reflections" }
 jetbrainsAnnotations = { module = "org.jetbrains:annotations", version.ref = "jetbrainsAnnotations" }
+
+jacksonDatabind3 = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson3" }
+jacksonDatabind2 = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson2" }
 
 junitBom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junitJupiter = { module = "org.junit.jupiter:junit-jupiter" }

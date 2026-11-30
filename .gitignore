@@ -2,3 +2,4 @@
 /build
 /.gradle
 /src/generated
+/xJdfLib-jackson3/build
