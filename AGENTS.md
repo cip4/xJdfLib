@@ -15,15 +15,20 @@ Guidance for AI coding agents working on xJdfLib, the CIP4 Java library for gene
   After generation, `build.gradle` moves the package javadoc from the binding into the generated
   `schema/package-info.java`, because javadoc ignores `package.html` when `package-info.java` exists.
 - Handwritten code lives in `src/main/java/org/cip4/lib/xjdf`, tests in `src/test/java`.
+- The build is a multi-project build. The root project is the core library; `xJdfLib-jackson3/` is the optional
+  Jackson 3 companion that ships the JSON deserializers for the value types. Both projects publish under the same
+  version and group.
+- The core library must stay free of Jackson; keep JSON support in `xJdfLib-jackson3`.
 - Version comes from `-PprojectVersion`, otherwise it defaults to `2.3.x-DEV`.
 - `gradle/deploy.gradle` is legacy, unapplied, and not part of the build.
 
 ## Build and test commands
 
 ```powershell
-.\gradlew.bat build                     # compile, xjc, test, jars
+.\gradlew.bat build                     # compile, xjc, test, jars for both projects
 .\gradlew.bat test                      # tests only
 .\gradlew.bat test --tests "org.cip4.lib.xjdf.type.*"   # one package
+.\gradlew.bat :xJdfLib-jackson3:test     # Jackson 3 module tests only
 .\gradlew.bat compileJava               # quick compile including xjc
 .\gradlew.bat javadoc                   # API docs, validated by doclint
 ```

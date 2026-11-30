@@ -1,0 +1,127 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.gradle.api.tasks.testing.logging.TestLogEvent
+
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'signing'
+}
+
+group = 'org.cip4.lib.xjdf'
+description = 'CIP4 xJdfLib Jackson 3 support'
+version = providers.gradleProperty('projectVersion').getOrElse('2.3.x-DEV')
+
+java {
+    withJavadocJar()
+    withSourcesJar()
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+repositories {
+    mavenCentral()
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = project.name
+
+            from components.java
+            versionMapping {
+                usage('java-api') {
+                    fromResolutionOf('runtimeClasspath')
+                }
+                usage('java-runtime') {
+                    fromResolutionResult()
+                }
+            }
+            pom {
+                name = project.description
+                description = 'Jackson 3 deserializers for the CIP4 XJDF value types'
+                url = 'https://github.com/cip4/xJdfLib'
+
+                organization {
+                    name = 'CIP4 Organization'
+                    url = 'https://www.cip4.org'
+                }
+                developers {
+                    developer {
+                        id = 'cip4-development'
+                        name = 'CIP4 Development'
+                    }
+                }
+                licenses {
+                    license {
+                        name = 'CIP4 Software License'
+                        url = 'https://github.com/cip4/xJdfLib/blob/main/LICENSE.md'
+                    }
+                }
+                scm {
+                    connection = 'scm:git:https://github.com/cip4/xJdfLib.git'
+                    developerConnection = 'scm:git:https://github.com/cip4/xJdfLib.git'
+                    url = 'https://github.com/cip4/xJdfLib'
+                }
+            }
+        }
+    }
+}
+
+signing {
+    required = !version.endsWith('SNAPSHOT')
+        && (providers.gradleProperty('signing.keyId').isPresent() || providers.gradleProperty('signingKey').isPresent())
+    sign publishing.publications.mavenJava
+}
+
+tasks.named('javadoc') {
+    failOnError = true
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.windowTitle = "CIP4 xJdfLib Jackson 3 ${version} API"
+    options.docTitle = "CIP4 xJdfLib Jackson 3 ${version} API"
+    options.addBooleanOption('notimestamp', true)
+    options.addBooleanOption('Xdoclint:all,-missing', true)
+    // External links make offline builds fail, so they are enabled in CI and with -PjavadocLinks.
+    if (providers.environmentVariable('CI').isPresent() || providers.gradleProperty('javadocLinks').isPresent()) {
+        options.links += [
+            'https://docs.oracle.com/en/java/javase/21/docs/api/',
+            'https://javadoc.io/doc/tools.jackson.core/jackson-databind/' + libs.versions.jackson3.get() + '/'
+        ]
+    }
+}
+
+dependencies {
+    api project(':')
+    api libs.jacksonDatabind3
+
+    testImplementation platform(libs.junitBom)
+    testImplementation libs.junitJupiter
+    testRuntimeOnly libs.junitPlatformLauncher
+    testImplementation libs.jacksonDatabind2
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    maxParallelForks = Runtime.runtime.availableProcessors()
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.withType(Test).configureEach {
+    testLogging {
+        events TestLogEvent.FAILED,
+               TestLogEvent.SKIPPED
+        exceptionFormat = TestExceptionFormat.FULL
+        showExceptions = true
+        showCauses = true
+        showStackTraces = true
+    }
+}
