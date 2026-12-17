@@ -312,6 +312,9 @@ See the xjdf:documentation in the schema for the specification text of each elem
      </xjb:bindings>
 
 
+    <xjb:bindings node="//xs:attribute[@name='JDFVersions']//xs:enumeration[@value='1.0']">
+        <xjb:typesafeEnumMember name="V1_0"/>
+    </xjb:bindings>
     <xjb:bindings node="//xs:attribute[@name='JDFVersions']//xs:enumeration[@value='1.1']">
         <xjb:typesafeEnumMember name="V1_1"/>
     </xjb:bindings>
@@ -335,6 +338,9 @@ See the xjdf:documentation in the schema for the specification text of each elem
     </xjb:bindings>
     <xjb:bindings node="//xs:attribute[@name='JDFVersions']//xs:enumeration[@value='1.8']">
         <xjb:typesafeEnumMember name="V1_8"/>
+    </xjb:bindings>
+    <xjb:bindings node="//xs:attribute[@name='JDFVersions']//xs:enumeration[@value='1.9']">
+        <xjb:typesafeEnumMember name="V1_9"/>
     </xjb:bindings>
     <xjb:bindings node="//xs:attribute[@name='JDFVersions']//xs:enumeration[@value='2.0']">
         <xjb:typesafeEnumMember name="V2_0"/>
@@ -775,6 +781,9 @@ See the xjdf:documentation in the schema for the specification text of each elem
     </xjb:bindings>
     <xjb:bindings node="//xs:element[@name='ColorMeasurementConditions']//xs:attribute[@name='InkState']//xs:simpleType[xs:restriction]">
         <xjb:typesafeEnumClass name="InkState"/>
+    </xjb:bindings>
+    <xjb:bindings node="//xs:element[@name='ColorMeasurementConditions']//xs:attribute[@name='DensityStandard']//xs:simpleType[xs:restriction]">
+        <xjb:typesafeEnumClass name="DensityStandard"/>
     </xjb:bindings>
     <xjb:bindings node="//xs:element[@name='Defect']//xs:attribute[@name='DefectType']//xs:simpleType[xs:restriction]">
         <xjb:typesafeEnumClass name="DefectType"/>
