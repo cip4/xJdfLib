@@ -21,7 +21,7 @@ jobs:
       matrix:
         os: [ ubuntu-latest, windows-latest ]
     runs-on: ${{ matrix.os }}
-    name: Java build on ${{ matrix.os }} with JDK 21
+    name: Java build on ${{ matrix.os }} with JDK 25
     steps:
       - name: Check out sources...
         uses: actions/checkout@v7
@@ -36,5 +36,5 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@v7
         with:
-          name: test-results for ${{ matrix.os }},JDK-21
+          name: test-results for ${{ matrix.os }},JDK-25
           path: build/reports/tests/test
