@@ -4,7 +4,7 @@ Guidance for AI coding agents working on xJdfLib, the CIP4 Java library for gene
 
 ## Project facts
 
-- Java 21 toolchain, Gradle 9.9.1 via the wrapper. Do not change the toolchain without a reason; CI builds on JDK 21.
+- Java 25 toolchain, Gradle 9.9.1 via the wrapper. Do not change the toolchain without a reason; CI builds on JDK 25.
 - Library, test and code-generation versions live in `gradle/libs.versions.toml`. Use the `libs.*` accessors instead of
   hard-coded coordinates.
 - JAXB schema classes are generated at build time by `xjc` from

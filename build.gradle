@@ -27,7 +27,7 @@ java {
     withJavadocJar()
     withSourcesJar()
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
@@ -141,7 +141,7 @@ tasks.named('javadoc') {
     // External links make offline builds fail, so they are enabled in CI and with -PjavadocLinks.
     if (providers.environmentVariable('CI').isPresent() || providers.gradleProperty('javadocLinks').isPresent()) {
         options.links += [
-            'https://docs.oracle.com/en/java/javase/21/docs/api/',
+            'https://docs.oracle.com/en/java/javase/25/docs/api/',
             'https://jakarta.ee/specifications/xml-binding/4.0/apidocs/'
         ]
     }

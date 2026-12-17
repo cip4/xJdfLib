@@ -3,7 +3,7 @@
 [![Maven Central](https://img.shields.io/maven-central/v/org.cip4.lib.xjdf/xJdfLib?label=Maven%20Central)](https://central.sonatype.com/artifact/org.cip4.lib.xjdf/xJdfLib)
 [![Javadoc](https://javadoc.io/badge2/org.cip4.lib.xjdf/xJdfLib/javadoc.svg)](https://javadoc.io/doc/org.cip4.lib.xjdf/xJdfLib)
 [![Build](https://github.com/cip4/xJdfLib/actions/workflows/pull-request.yml/badge.svg?branch=main)](https://github.com/cip4/xJdfLib/actions/workflows/pull-request.yml)
-[![Java](https://img.shields.io/badge/Java-21-orange)](https://adoptium.net/)
+[![Java](https://img.shields.io/badge/Java-25-orange)](https://adoptium.net/)
 [![License](https://img.shields.io/badge/license-CIP4%20Software%20License-blue)](https://github.com/cip4/xJdfLib/blob/main/LICENSE.md)
 
 xJdfLib is a Java library for [XJDF](https://www.cip4.org/) (JDF 2.0) and XJMF. XJDF no longer
@@ -22,7 +22,7 @@ creating, reading, validating and packaging those documents.
 
 ## Requirements
 
-- Java 21 or newer.
+- Java 25 or newer.
 - A Jakarta XML Binding implementation. xJdfLib declares `jaxb-impl` at runtime; if you compile against JAXB
   annotations or types, add `jakarta.xml.bind:jakarta.xml.bind-api` yourself.
 
@@ -300,7 +300,7 @@ neither written nor read. Missing properties fail instead of producing defaults.
 
 ## Development
 
-Build and test with the Gradle wrapper (JDK 21):
+Build and test with the Gradle wrapper (JDK 25):
 
 ```bash
 ./gradlew build     # compile, generate schema classes, test, create jars
