@@ -151,7 +151,8 @@ byte[] bytes = xJdfDocument.toXml();
 ```
 
 The required `JobID` and `Types` attributes are set by the constructor. The `AuditPool` is generated automatically
-from the constants.
+from the constants. For a document loaded from a template, `updateAuditCreated()` refreshes the `AuditCreated` header
+with the current constants and time. Do not use it for documents that are only passed through.
 
 <details>
 <summary>Generated XJDF</summary>

@@ -109,10 +109,7 @@ public class XJdfDocument {
 
         // create audit created (if not yet created)
         if (xjdf.getAuditPool() == null) {
-            xjdf.setAuditPool(new AuditPool()
-                    .withAudits(new AuditCreated()
-                            .withHeader(Headers.createDefaultHeader()))
-            );
+            updateAuditCreated();
         }
     }
 
@@ -447,11 +444,10 @@ public class XJdfDocument {
      */
     public Header getAuditCreated() {
 
-        // create audit pool if no present
+        // find audit created
         if (xjdf.getAuditPool() != null) {
             for (Audit audit : xjdf.getAuditPool().getAudits()) {
-                if (audit instanceof AuditCreated) {
-                    AuditCreated auditCreated = (AuditCreated) audit;
+                if (audit instanceof AuditCreated auditCreated) {
                     return auditCreated.getHeader();
                 }
             }
@@ -459,6 +455,62 @@ public class XJdfDocument {
 
         // return null if not present
         return null;
+    }
+
+    /**
+     * Updates the header of the AuditCreated audit with the current {@link XJdfConstants} values and the current time.
+     *
+     * <p>
+     * Use this method when your application is the creator of the document, for example after loading a template.
+     * Do not use it for documents that are only passed through: the XJDF specification requires audit headers to keep
+     * the values of the original creator. {@code DeviceID}, {@code AgentName}, {@code AgentVersion} and {@code Time}
+     * are updated; all other header attributes are kept. If the document has no AuditCreated audit, one is created as
+     * the first audit, together with the AuditPool if necessary.
+     * </p>
+     *
+     * @return The updated AuditCreated header.
+     *
+     * @throws IllegalArgumentException in case {@link XJdfConstants#DEVICE_ID}, {@link XJdfConstants#AGENT_NAME} or
+     *                                  {@link XJdfConstants#AGENT_VERSION} is not set.
+     */
+    public final Header updateAuditCreated() {
+
+        // default values, validates the constants
+        Header defaults = Headers.createDefaultHeader();
+
+        // create audit pool if not present
+        if (xjdf.getAuditPool() == null) {
+            xjdf.setAuditPool(new AuditPool());
+        }
+
+        // find audit created
+        AuditCreated auditCreated = null;
+        for (Audit audit : xjdf.getAuditPool().getAudits()) {
+            if (audit instanceof AuditCreated created) {
+                auditCreated = created;
+                break;
+            }
+        }
+
+        // create audit created if not present
+        if (auditCreated == null) {
+            xjdf.getAuditPool().getAudits().add(0, new AuditCreated().withHeader(defaults));
+            return defaults;
+        }
+
+        // update header in place
+        Header header = auditCreated.getHeader();
+        if (header == null) {
+            auditCreated.setHeader(defaults);
+            return defaults;
+        }
+
+        header.setDeviceID(defaults.getDeviceID());
+        header.setAgentName(defaults.getAgentName());
+        header.setAgentVersion(defaults.getAgentVersion());
+        header.setTime(defaults.getTime());
+
+        return header;
     }
 
     /**

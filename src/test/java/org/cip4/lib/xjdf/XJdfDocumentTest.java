@@ -12,6 +12,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 
+import java.time.Instant;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -447,6 +448,143 @@ public class XJdfDocumentTest {
 
         // assert
         assertNull(actual, "AuditCreated is not null.");
+    }
+
+    @Test
+    public void updateAuditCreated_1() throws Exception {
+
+        // arrange
+        XJdfDocument template = new XJdfDocument("42", "Product");
+        Header templateHeader = template.getAuditCreated();
+        templateHeader.setDeviceID("OLD_DEVICE");
+        templateHeader.setAgentName("OLD_AGENT");
+        templateHeader.setAgentVersion("OLD_VERSION");
+        templateHeader.setTime(new DateTime(946684800000L));
+        XJdfDocument xJdfDocument = new XJdfDocument(template.toXml());
+        Header before = xJdfDocument.getAuditCreated();
+        Instant oldTime = before.getTime().toInstant();
+
+        // act
+        Header actual = xJdfDocument.updateAuditCreated();
+
+        // assert
+        assertSame(before, actual, "Header object is not the same.");
+        assertEquals("MY_DEVICE", actual.getDeviceID(), "Device Id is wrong.");
+        assertEquals("MY_AGENT", actual.getAgentName(), "Agent Name is wrong.");
+        assertEquals("MY_AGENT_VERSION", actual.getAgentVersion(), "Agent Version is wrong.");
+        assertTrue(actual.getTime().toInstant().isAfter(oldTime), "Time was not updated.");
+    }
+
+    @Test
+    public void updateAuditCreated_2() throws Exception {
+
+        // arrange
+        XJdfDocument xJdfDocument = new XJdfDocument("42", "Product");
+        xJdfDocument.getAuditCreated()
+                .withAuthor("MY_AUTHOR")
+                .withDescriptiveName("MY_PRODUCT")
+                .withID("HEADER_ID");
+
+        // act
+        Header actual = xJdfDocument.updateAuditCreated();
+
+        // assert
+        assertEquals("MY_AUTHOR", actual.getAuthor(), "Author is wrong.");
+        assertEquals("MY_PRODUCT", actual.getDescriptiveName(), "DescriptiveName is wrong.");
+        assertEquals("HEADER_ID", actual.getID(), "ID is wrong.");
+        assertEquals("MY_DEVICE", actual.getDeviceID(), "Device Id is wrong.");
+    }
+
+    @Test
+    public void updateAuditCreated_3() throws Exception {
+
+        // arrange
+        XJdfDocument xJdfDocument = new XJdfDocument();
+        xJdfDocument.getXJdf().setAuditPool(null);
+
+        // act
+        Header actual = xJdfDocument.updateAuditCreated();
+
+        // assert
+        assertEquals(1, xJdfDocument.getXJdf().getAuditPool().getAudits().size(), "Number of audits is wrong.");
+        assertSame(actual, xJdfDocument.getAuditCreated(), "Header of AuditCreated is wrong.");
+        assertEquals("MY_DEVICE", actual.getDeviceID(), "Device Id is wrong.");
+    }
+
+    @Test
+    public void updateAuditCreated_4() throws Exception {
+
+        // arrange
+        AuditNotification notification = new AuditNotification();
+        XJdfDocument xJdfDocument = new XJdfDocument();
+        xJdfDocument.getXJdf().setAuditPool(new AuditPool().withAudits(notification));
+
+        // act
+        Header actual = xJdfDocument.updateAuditCreated();
+
+        // assert
+        List<Audit> audits = xJdfDocument.getXJdf().getAuditPool().getAudits();
+        assertEquals(2, audits.size(), "Number of audits is wrong.");
+        assertInstanceOf(AuditCreated.class, audits.get(0), "First audit is not AuditCreated.");
+        assertSame(notification, audits.get(1), "Second audit is wrong.");
+        assertSame(actual, xJdfDocument.getAuditCreated(), "Header of AuditCreated is wrong.");
+    }
+
+    @Test
+    public void updateAuditCreated_5() throws Exception {
+
+        // arrange
+        String deviceId = XJdfConstants.DEVICE_ID;
+        XJdfDocument xJdfDocument = new XJdfDocument("42", "Product");
+        Header header = xJdfDocument.getAuditCreated();
+        XJdfConstants.DEVICE_ID = "";
+
+        // act and assert
+        try {
+            assertThrows(IllegalArgumentException.class, xJdfDocument::updateAuditCreated);
+            assertEquals("MY_DEVICE", header.getDeviceID(), "Header was modified.");
+        } finally {
+            XJdfConstants.DEVICE_ID = deviceId;
+        }
+    }
+
+    @Test
+    public void updateAuditCreated_6() throws Exception {
+
+        // arrange
+        XJdfDocument template = new XJdfDocument("42", "Product");
+        template.getAuditCreated().setDeviceID("OLD_DEVICE");
+        XJdfDocument xJdfDocument = new XJdfDocument(template.toXml());
+
+        // act
+        xJdfDocument.updateAuditCreated();
+        byte[] xml = xJdfDocument.toXml();
+        Header actual = new XJdfDocument(xml).getAuditCreated();
+
+        // assert
+        assertEquals("MY_DEVICE", actual.getDeviceID(), "Device Id is wrong.");
+        assertEquals("MY_AGENT", actual.getAgentName(), "Agent Name is wrong.");
+        assertEquals("MY_AGENT_VERSION", actual.getAgentVersion(), "Agent Version is wrong.");
+    }
+
+    @Test
+    public void constructor_parsedDocumentKeepsAuditCreated() throws Exception {
+
+        // arrange
+        XJdfDocument template = new XJdfDocument("42", "Product");
+        Header templateHeader = template.getAuditCreated();
+        templateHeader.setDeviceID("OLD_DEVICE");
+        templateHeader.setAgentName("OLD_AGENT");
+        templateHeader.setAgentVersion("OLD_VERSION");
+        byte[] xml = template.toXml();
+
+        // act
+        Header actual = new XJdfDocument(xml).getAuditCreated();
+
+        // assert
+        assertEquals("OLD_DEVICE", actual.getDeviceID(), "Device Id is wrong.");
+        assertEquals("OLD_AGENT", actual.getAgentName(), "Agent Name is wrong.");
+        assertEquals("OLD_VERSION", actual.getAgentVersion(), "Agent Version is wrong.");
     }
 
     @Test
