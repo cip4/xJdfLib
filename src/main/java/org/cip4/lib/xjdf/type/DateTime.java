@@ -3,18 +3,13 @@ package org.cip4.lib.xjdf.type;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import java.text.ParseException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.GregorianCalendar;
 
 /**
  * Implementation of the XJDF DateTime data type.
@@ -116,9 +111,9 @@ public final class DateTime extends AbstractXJdfType<String, DateTime> {
      * @param dateTime XJDF DateTime String expression. Values without a timezone are interpreted in the system
      * default timezone.
      *
-     * @throws ParseException if the passed expression cannot be parsed as xs:dateTime.
+     * @throws IllegalArgumentException if the passed expression cannot be parsed as xs:dateTime.
      */
-    public DateTime(final String dateTime) throws ParseException {
+    public DateTime(final String dateTime) {
         try {
             final java.time.temporal.TemporalAccessor parsed = DateTimeFormatter.ISO_DATE_TIME.parseBest(
                 dateTime, ZonedDateTime::from, java.time.LocalDateTime::from
@@ -128,45 +123,19 @@ public final class DateTime extends AbstractXJdfType<String, DateTime> {
                 ? (ZonedDateTime) parsed
                 : ((java.time.LocalDateTime) parsed).atZone(ZoneId.systemDefault());
         } catch (DateTimeParseException | NullPointerException e) {
-            throw new ParseException(
-                String.format("Invalid xs:dateTime expression: \"%s\".", dateTime), 0
+            throw new IllegalArgumentException(
+                String.format("Invalid xs:dateTime expression: \"%s\".", dateTime), e
             );
         }
     }
 
     /**
-     * Creates a XJDF DateTime instance by a Date object.
-     *
-     * @param date Date object.
-     *
-     * @deprecated Use {@link #DateTime(ZonedDateTime)} or {@link #toInstant()} instead; it will be removed in a
-     *     future release.
-     */
-    @Deprecated(since = "2.3", forRemoval = true)
-    public DateTime(final Date date) {
-        zonedDateTime = ZonedDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());
-    }
-
-    /**
-     * Creates a XJDF DateTime instance by a Date object.
+     * Creates a XJDF DateTime instance from epoch millis.
      *
      * @param epochMillis Epoch millis.
      */
     public DateTime(final long epochMillis) {
         zonedDateTime = ZonedDateTime.ofInstant(Instant.ofEpochMilli(epochMillis), ZoneId.systemDefault());
-    }
-
-    /**
-     * Clones the underlying calendar and returns it.
-     *
-     * @return the cloned calendar
-     *
-     * @deprecated Use {@link #getZonedDateTime()} instead; it will be removed in a future release.
-     */
-    @Deprecated(since = "2.3", forRemoval = true)
-    @JsonIgnore
-    public final Calendar getCalendar() {
-        return GregorianCalendar.from(this.zonedDateTime);
     }
 
     /**
@@ -218,10 +187,10 @@ public final class DateTime extends AbstractXJdfType<String, DateTime> {
      *
      * @return The parsed value.
      *
-     * @throws Exception in case the value cannot be parsed.
+     * @throws IllegalArgumentException in case the value cannot be parsed.
      */
     @Override
-    public final DateTime unmarshal(final String dateTime) throws Exception {
+    public final DateTime unmarshal(final String dateTime) {
         return new DateTime(dateTime);
     }
 

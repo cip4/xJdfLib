@@ -26,9 +26,9 @@ public final class Partitions {
      *
      * @param resourceSet The resource set to be analyzed.
      * @return Map of partition keys plus values.
-     * @throws IllegalAccessException in case a partition field cannot be read.
+     * @throws IllegalStateException in case a partition field cannot be read.
      */
-    public static Map<String, List<Object>> getPartKeyValues(ResourceSet resourceSet) throws IllegalAccessException {
+    public static Map<String, List<Object>> getPartKeyValues(ResourceSet resourceSet) {
         Map<String, List<Object>> partKeyValues = new HashMap<>();
 
         if (resourceSet != null) {
@@ -39,21 +39,25 @@ public final class Partitions {
                     Field[] fields = FieldUtils.getAllFields(Part.class);
 
                     for (Field field : fields) {
-                        if (FieldUtils.readField(field, part, true) != null && !field.getName().equals("otherAttributes")) {
+                        try {
+                            if (FieldUtils.readField(field, part, true) != null && !field.getName().equals("otherAttributes")) {
 
-                            // get part key
-                            String partKey = field.getAnnotation(XmlAttribute.class).name();
-                            Object value = FieldUtils.readField(field, part, true);
+                                // get part key
+                                String partKey = field.getAnnotation(XmlAttribute.class).name();
+                                Object value = FieldUtils.readField(field, part, true);
 
-                            // create new part key in result list - if not yet there
-                            if (!partKeyValues.containsKey(partKey)) {
-                                partKeyValues.put(partKey, new ArrayList<>());
+                                // create new part key in result list - if not yet there
+                                if (!partKeyValues.containsKey(partKey)) {
+                                    partKeyValues.put(partKey, new ArrayList<>());
+                                }
+
+                                // add value if not present
+                                if (!partKeyValues.get(partKey).contains(value)) {
+                                    partKeyValues.get(partKey).add(value);
+                                }
                             }
-
-                            // add value if not present
-                            if (!partKeyValues.get(partKey).contains(value)) {
-                                partKeyValues.get(partKey).add(value);
-                            }
+                        } catch (IllegalAccessException ex) {
+                            throw new IllegalStateException(ex);
                         }
                     }
                 }
@@ -135,7 +139,7 @@ public final class Partitions {
                 }
             }
         } catch (IllegalAccessException ex) {
-            throw new IllegalArgumentException(ex);
+            throw new IllegalStateException(ex);
         }
 
         return true;
@@ -160,7 +164,7 @@ public final class Partitions {
                         partKeys.add(field.getName());
                     }
                 } catch (IllegalAccessException ex) {
-                    throw new IllegalArgumentException(ex);
+                    throw new IllegalStateException(ex);
                 }
             }
         }

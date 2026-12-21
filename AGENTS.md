@@ -75,8 +75,26 @@ Never commit that file unless the schema update is the point of the change.
   Assertions use JUnit `Assertions` (no Hamcrest).
 - Keep public API changes backwards compatible unless the change is explicitly a breaking release.
   Return `null` for absent values where the existing API does so; do not switch to `Optional` in public signatures.
+- Library exceptions are unchecked and extend `org.cip4.lib.xjdf.exception.XJdfException`. Do not introduce new
+  checked exceptions in public signatures; keep the existing `throws` clauses and `@throws` Javadoc as
+  documentation.
 - Do not add comments to code unless they explain non-obvious behaviour.
 - Do not reintroduce Codecov, dependabot, or references to reusable workflows in `cip4/.github`.
+
+## Documentation
+
+- `README.md` is for users and implementers of the library; keep it free of build, PR and release rules.
+- `CONTRIBUTING.md` covers building, schema generation, pull requests and releases for developers and maintainers.
+- Build, PR and release rules live in `CONTRIBUTING.md` and in this file; change both together.
+
+## Pull requests
+
+- The release notes are generated from PR titles (`--generate-notes` in `publish.yml`); the description is not included.
+- One topic per PR. Write the title as the release note line for library users: English, no trailing period,
+  about 80 characters at most, public API names in backticks.
+- Prefix incompatible public API or behaviour changes with `BREAKING:`. No other prefixes.
+- Fill the description using `.github/pull_request_template.md`: Summary, Breaking changes with migration notes, Tests.
+- The rules for humans are in `CONTRIBUTING.md`, section "Pull requests"; keep both in sync.
 
 ## CI
 

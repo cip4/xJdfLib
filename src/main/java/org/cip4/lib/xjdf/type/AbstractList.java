@@ -95,19 +95,6 @@ public abstract class AbstractList<T> extends AbstractXJdfType<String, AbstractL
     }
 
     /**
-     * Setter for list attribute.
-     *
-     * @param list the list to set
-     *
-     * @deprecated The list is immutable. Use the constructor instead; this method will be removed in a future
-     *     release.
-     */
-    @Deprecated(since = "2.3", forRemoval = true)
-    public void setList(List<T> list) {
-        this.list = Collections.unmodifiableList(new ArrayList<>(list));
-    }
-
-    /**
      * Converts the data type from a String value.
      *
      * @param value String expression.
@@ -151,11 +138,26 @@ public abstract class AbstractList<T> extends AbstractXJdfType<String, AbstractL
      *
      * @return The parsed list.
      *
-     * @throws Exception in case the concrete list type cannot be instantiated or contains invalid items.
+     * @throws IllegalArgumentException in case the value contains an invalid item.
+     * @throws IllegalStateException in case the concrete list type cannot be instantiated.
      */
     @Override
-    public AbstractList<T> unmarshal(String v) throws Exception {
-        return getClass().getConstructor(String.class).newInstance(v);
+    public AbstractList<T> unmarshal(String v) {
+        try {
+            return getClass().getConstructor(String.class).newInstance(v);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            // the constructor of the concrete type rejected the value
+            if (e.getCause() instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new IllegalStateException(
+                "Cannot create an instance of " + getClass().getName() + ".", e
+            );
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(
+                "Cannot create an instance of " + getClass().getName() + ".", e
+            );
+        }
     }
 
 }

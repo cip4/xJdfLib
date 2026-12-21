@@ -4,7 +4,7 @@ package org.cip4.lib.xjdf.exception;
  * Thrown when an XJDF or XJMF ZIP package cannot be created or read, for example because no XJDF document was
  * added or an archive does not contain exactly one XJDF document.
  */
-public class XJdfPackagerException extends Exception {
+public class XJdfPackagerException extends XJdfException {
 
     /**
      * Creates an exception with a detail message.

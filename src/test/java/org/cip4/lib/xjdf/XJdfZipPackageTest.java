@@ -27,6 +27,44 @@ class XJdfZipPackageTest {
     }
 
     @Test
+    void getFileRejectsInvalidUri() throws Exception {
+
+        // arrange
+        XJdfZipPackage xJdfZipPackage = new XJdfZipPackage.Builder()
+            .withXJdfDocument(new XJdfDocument("0b520d", "PreviewGeneration"))
+            .build();
+
+        // act
+        IllegalArgumentException exception = Assertions.assertThrows(
+            IllegalArgumentException.class,
+            () -> xJdfZipPackage.getFile("no valid uri")
+        );
+
+        // assert
+        Assertions.assertNotNull(exception.getCause(), "The cause must be attached.");
+    }
+
+    @Test
+    void readFailsOnBrokenArchive() {
+
+        // arrange
+        byte[] broken = "this is not a zip archive".getBytes();
+
+        // act
+        XJdfPackagerException exception = Assertions.assertThrows(
+            XJdfPackagerException.class,
+            () -> new XJdfZipPackage(broken)
+        );
+
+        // assert
+        Assertions.assertTrue(
+            exception.getMessage().contains("no XJDF document"),
+            "Garbage bytes read as an empty archive, so the message must explain the missing document: "
+                + exception.getMessage()
+        );
+    }
+
+    @Test
     void buildAndPackageFiles() throws Exception {
 
         // arrange

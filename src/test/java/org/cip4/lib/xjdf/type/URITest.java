@@ -3,7 +3,6 @@ package org.cip4.lib.xjdf.type;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
-import java.net.URISyntaxException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -40,7 +39,7 @@ public class URITest {
     public void unmarshallFails() {
         final URI uri = new URI();
         assertThrows(
-            URISyntaxException.class,
+            IllegalArgumentException.class,
             new Executable() {
                 @Override
                 public void execute() throws Throwable {

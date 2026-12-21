@@ -7,7 +7,7 @@ package org.cip4.lib.xjdf.exception;
  * The cause is usually a JAXB or XML parser exception.
  * </p>
  */
-public class XJdfParseException extends Exception {
+public class XJdfParseException extends XJdfException {
 
     /**
      * Creates an exception from the underlying parse failure.

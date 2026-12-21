@@ -8,7 +8,7 @@ package org.cip4.lib.xjdf.exception;
  * recovered from at the call site.
  * </p>
  */
-public class XJdfInitException extends IllegalArgumentException {
+public class XJdfInitException extends XJdfException {
 
     /**
      * Creates an exception from the underlying initialization failure.

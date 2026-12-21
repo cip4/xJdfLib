@@ -1,13 +1,12 @@
 package org.cip4.lib.xjdf;
 
 import org.cip4.lib.xjdf.exception.XJdfInitException;
+import org.cip4.lib.xjdf.exception.XJdfPackagerException;
 import org.cip4.lib.xjdf.exception.XJdfParseException;
 import org.cip4.lib.xjdf.exception.XJdfValidationException;
 import org.cip4.lib.xjdf.type.URI;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -39,15 +38,7 @@ public class XJmfZipPackage {
 
     private final Map<URI, byte[]> files;
 
-    private static final URI URI_ROOT_XJMF;
-
-    static {
-        try {
-            URI_ROOT_XJMF = new URI("root.xjmf");
-        } catch (URISyntaxException e) {
-            throw new IllegalStateException("The root XJMF entry name is not a valid URI.", e);
-        }
-    }
+    private static final URI URI_ROOT_XJMF = new URI("root.xjmf");
 
     /**
      * Default constructor.
@@ -104,11 +95,14 @@ public class XJmfZipPackage {
     }
 
     /**
-     * Custom constructor.
-     * Accepting a zip archive for initializing.
+     * Reads a package from an existing zip archive.
+     *
+     * @param zipArchive The archive as byte array.
+     *
+     * @throws XJdfPackagerException in case the archive cannot be read.
      */
-    public XJmfZipPackage(byte[] zipArchive) throws IOException, URISyntaxException {
-        this.files = Collections.unmodifiableMap(ZipArchive.read(zipArchive));
+    public XJmfZipPackage(byte[] zipArchive) throws XJdfPackagerException {
+        this.files = Collections.unmodifiableMap(readArchive(zipArchive));
     }
 
     /**
@@ -124,9 +118,9 @@ public class XJmfZipPackage {
      * @param uri The uri as string.
      * @return The file as byte array.
      *
-     * @throws java.net.URISyntaxException in case the string is not a valid URI.
+     * @throws IllegalArgumentException in case the string is not a valid URI.
      */
-    public byte[] getFile(String uri) throws URISyntaxException {
+    public byte[] getFile(String uri) {
         return getFile(new URI(uri));
     }
 
@@ -146,9 +140,9 @@ public class XJmfZipPackage {
      *
      * @throws XJdfInitException in case JAXB cannot be initialized.
      * @throws XJdfParseException in case the document cannot be parsed.
-     * @throws java.net.URISyntaxException in case the string is not a valid URI.
+     * @throws IllegalArgumentException in case the string is not a valid URI.
      */
-    public XJdfDocument getXJdfDocument(String uri) throws XJdfInitException, XJdfParseException, URISyntaxException {
+    public XJdfDocument getXJdfDocument(String uri) throws XJdfInitException, XJdfParseException {
         return new XJdfDocument(getFile(uri));
     }
 
@@ -177,10 +171,43 @@ public class XJmfZipPackage {
 
     /**
      * Packages files to a zip archive.
+     *
      * @return The zip packaged files as byte array.
+     *
+     * @throws XJdfPackagerException in case the archive cannot be written.
      */
-    public byte[] packageFiles() throws IOException {
-        return ZipArchive.write(files);
+    public byte[] packageFiles() throws XJdfPackagerException {
+        return writeArchive(files);
+    }
+
+    /**
+     * Reads the entries of a zip archive, wrapping failures into a package exception.
+     *
+     * @param zipArchive The archive as byte array.
+     *
+     * @return The entries as ordered map.
+     */
+    static Map<URI, byte[]> readArchive(final byte[] zipArchive) throws XJdfPackagerException {
+        try {
+            return ZipArchive.read(zipArchive);
+        } catch (java.io.IOException | java.net.URISyntaxException e) {
+            throw new XJdfPackagerException("The archive cannot be read.", e);
+        }
+    }
+
+    /**
+     * Writes the entries of a package to a zip archive, wrapping failures into a package exception.
+     *
+     * @param entries The entries as ordered map.
+     *
+     * @return The archive as byte array.
+     */
+    static byte[] writeArchive(final Map<URI, byte[]> entries) throws XJdfPackagerException {
+        try {
+            return ZipArchive.write(entries);
+        } catch (java.io.IOException e) {
+            throw new XJdfPackagerException("The archive cannot be written.", e);
+        }
     }
 
     /**

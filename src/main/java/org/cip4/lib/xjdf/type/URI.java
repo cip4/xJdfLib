@@ -4,8 +4,6 @@ package org.cip4.lib.xjdf.type;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import java.net.URISyntaxException;
-
 /**
  * Implementation of the XJDF URI data type.
  */
@@ -30,10 +28,10 @@ public final class URI extends AbstractXJdfType<String, URI> {
      *
      * @param uri The URI string.
      *
-     * @throws java.net.URISyntaxException in case the value is not a valid URI.
+     * @throws IllegalArgumentException in case the value is not a valid URI.
      */
-    public URI(final String uri) throws URISyntaxException {
-        this(new java.net.URI(uri));
+    public URI(final String uri) {
+        this(parse(uri));
     }
 
     /**
@@ -44,6 +42,14 @@ public final class URI extends AbstractXJdfType<String, URI> {
     @JsonCreator
     public URI(@JsonProperty("uri") final java.net.URI uri) {
         this.uri = uri == null ? null : uri.normalize();
+    }
+
+    private static java.net.URI parse(final String uri) {
+        try {
+            return new java.net.URI(uri);
+        } catch (java.net.URISyntaxException e) {
+            throw new IllegalArgumentException("Invalid URI: " + uri, e);
+        }
     }
 
     /**
@@ -77,11 +83,11 @@ public final class URI extends AbstractXJdfType<String, URI> {
      *
      * @return The parsed URI.
      *
-     * @throws Exception in case the value is not a valid URI.
+     * @throws IllegalArgumentException in case the value is not a valid URI.
      */
     @Override
-    public final URI unmarshal(final String value) throws Exception {
-        return new URI(new java.net.URI(value));
+    public final URI unmarshal(final String value) {
+        return new URI(value);
     }
 
     /**

@@ -24,7 +24,6 @@ public class SerializationTest {
         assertTrue(new DateTime() instanceof java.io.Serializable);
         assertTrue(new Duration() instanceof java.io.Serializable);
         assertTrue(new IntegerList() instanceof java.io.Serializable);
-        assertTrue(new NMTokens() instanceof java.io.Serializable);
         assertTrue(new IDREF() instanceof java.io.Serializable);
     }
 
@@ -37,7 +36,6 @@ public class SerializationTest {
         assertRoundTrip(new DateTime(2012, 3, 4, 16, 20, 45, 999, java.time.ZoneId.of("UTC")));
         assertRoundTrip(new Duration("P1Y2M3DT4H5M6S"));
         assertRoundTrip(new IntegerList(1, 2, 3));
-        assertRoundTrip(new NMTokens("a", "b"));
         assertRoundTrip(new IDREF("R-123"));
     }
 

@@ -120,9 +120,7 @@ public class JacksonTest {
         return Stream.of(
             Arguments.of(new Rectangle(1, 2, 3, 4),
                 "{\"llx\":1.0,\"lly\":2.0,\"urx\":3.0,\"ury\":4.0,\"width\":99.0,\"height\":99.0,"
-                    + "\"size\":{\"x\":99.0,\"y\":99.0},\"lowerLeft\":{\"x\":99.0,\"y\":99.0}}"),
-            Arguments.of(new DateTime(2020, 1, 2, 3, 4, 5, 250, ZoneId.of("UTC")),
-                "{\"calendar\":\"1999-01-01T00:00:00.000Z\",\"zonedDateTime\":\"2020-01-02T03:04:05.25Z\"}")
+                    + "\"size\":{\"x\":99.0,\"y\":99.0},\"lowerLeft\":{\"x\":99.0,\"y\":99.0}}")
         );
     }
 

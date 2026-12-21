@@ -549,7 +549,7 @@ public class XJdfDocumentTest {
 
         // assert
         assertNotNull(nodeInfo, "NodeInfo is null.");
-        assertEquals(1686689880845L, nodeInfo.getStart().getCalendar().getTimeInMillis(), "Time is wrong.");
+        assertEquals(1686689880845L, nodeInfo.getStart().toEpochMillis(), "Time is wrong.");
     }
 
     @Test
@@ -835,6 +835,19 @@ public class XJdfDocumentTest {
     }
 
     @Test
+    public void getGeneralIDInvalidDateThrowsIllegalArgument() throws Exception {
+
+        // arrange
+        XJdfDocument xJdfDocument = new XJdfDocument("TEST", "Product");
+        xJdfDocument.addGeneralIDs(
+                new GeneralID().withIDUsage("G_ID_1").withIDValue("not a date")
+        );
+
+        // act
+        assertThrows(IllegalArgumentException.class, () -> xJdfDocument.getGeneralID("G_ID_1", DateTime.class));
+    }
+
+    @Test
     public void getGeneralID_7() throws Exception {
 
         // arrange
@@ -879,7 +892,7 @@ public class XJdfDocumentTest {
         DateTime result = xJdfDocument.getGeneralID("G_ID_1", DateTime.class);
 
         // assert
-        assertEquals(1330856440123L, result.getCalendar().getTimeInMillis(), "Value is wrong.");
+        assertEquals(1330856440123L, result.toEpochMillis(), "Value is wrong.");
     }
 
     @Test
