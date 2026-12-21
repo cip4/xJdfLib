@@ -6,6 +6,12 @@
 [![Java](https://img.shields.io/badge/Java-25-orange)](https://adoptium.net/)
 [![License](https://img.shields.io/badge/license-CIP4%20Software%20License-blue)](https://github.com/cip4/xJdfLib/blob/main/LICENSE.md)
 
+> [!WARNING]
+> **2.3.x is a development line.** xJdfLib is bound to the XJDF specification. XJDF 2.2 is released, and CIP4 is
+> currently working on XJDF 2.3. Any 2.3.x release may therefore change the schema classes and the API
+> **without prior notice**. If you need a stable version, use **xJdfLib 2.1.x** (latest: 2.1.1). Changes per release
+> are listed on the [GitHub Releases](https://github.com/cip4/xJdfLib/releases) page.
+
 xJdfLib is a Java library for [XJDF](https://www.cip4.org/) (JDF 2.0) and XJMF. XJDF no longer
 models an entire job as one large ticket. Instead, each XJDF document describes a single transaction between two
 applications, and a job is modeled as one or more transactions. xJdfLib is a lightweight, type-safe library for
@@ -42,11 +48,21 @@ Maven:
 <dependency>
     <groupId>org.cip4.lib.xjdf</groupId>
     <artifactId>xJdfLib</artifactId>
-    <version>2.3.17</version>
+    <version>2.3.25</version>
 </dependency>
 ```
 
 The current version is shown in the Maven Central badge above.
+
+Since 2.3.x may change at any time, pin an exact version instead of `2.3.+` and read the
+[release notes](https://github.com/cip4/xJdfLib/releases) before upgrading. For a stable setup, use the last
+released stable line:
+
+```groovy
+dependencies {
+    implementation 'org.cip4.lib.xjdf:xJdfLib:2.1.1'
+}
+```
 
 ## Quick Start
 
@@ -316,15 +332,16 @@ JAXB classes are generated from `jdfschema_2_x.xsd` and `binding.xjb` into `src/
 Pushing a `X.Y.Z` tag builds, publishes to the Central Maven Repository and creates a GitHub release:
 
 ```bash
-git tag -a 2.3.18 -m "Release 2.3.18"
-git push origin 2.3.18
+git tag -a 2.3.25 -m "Release 2.3.25"
+git push origin 2.3.25
 ```
 
-Publication to Maven Central can take up to two hours. To withdraw a broken release:
+The GitHub release text is generated automatically from the pull request titles, so keep the PR titles
+meaningful. Publication to Maven Central can take up to two hours. To withdraw a broken release:
 
 ```bash
-git tag -d 2.3.18
-git push origin :refs/tags/2.3.18
+git tag -d 2.3.25
+git push origin :refs/tags/2.3.25
 ```
 
 ## Links
@@ -334,4 +351,5 @@ git push origin :refs/tags/2.3.18
 - Issue tracking: https://cip4.atlassian.net/browse/XJDFLIB
 - Maven Central: https://central.sonatype.com/artifact/org.cip4.lib.xjdf/xJdfLib
 - API documentation: https://javadoc.io/doc/org.cip4.lib.xjdf/xJdfLib
+- Release notes: https://github.com/cip4/xJdfLib/releases
 - License: https://github.com/cip4/xJdfLib/blob/main/LICENSE.md
