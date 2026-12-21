@@ -17,6 +17,8 @@ models an entire job as one large ticket. Instead, each XJDF document describes 
 applications, and a job is modeled as one or more transactions. xJdfLib is a lightweight, type-safe library for
 creating, reading, validating and packaging those documents.
 
+Building, testing or releasing xJdfLib yourself? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Features
 
 - Generate and parse XJDF 2.x and XJMF documents.
@@ -64,7 +66,7 @@ dependencies {
 }
 ```
 
-## Quick Start
+## Getting started
 
 ### Initialize the library
 
@@ -75,6 +77,8 @@ XJdfConstants.AGENT_NAME = "PreviewService";
 XJdfConstants.AGENT_VERSION = "1.2.34";
 XJdfConstants.DEVICE_ID = "PREVIEW_SERVICE";
 ```
+
+### Error handling
 
 All errors raised by xJdfLib are unchecked and extend `XJdfException` — there are no checked exceptions, so
 catching a single type is enough. The `throws` clauses and `@throws` Javadoc still document what can fail.
@@ -244,7 +248,7 @@ byte[] zip = xJdfZipPackage.packageFiles();
 
 Omitting the entry name in `withXJdfDocument(xJdfDocument)` derives it from the JobID of the document.
 
-### Create a ZIP package
+### Create an XJMF ZIP package
 
 An XJMF ZIP package bundles the XJMF root message, one or more XJDF documents and referenced files:
 
@@ -314,35 +318,16 @@ The JSON holds the stored values only: derived getters (`Rectangle` sizes and co
 neither written nor read. Missing properties fail instead of producing defaults. With Jackson 2, `DateTime` needs
 `jackson-datatype-jsr310` and `WRITE_DATES_AS_TIMESTAMPS` disabled to keep its offset. `IDREF` is not supported.
 
-## Development
+## Release notes and upgrading
 
-Build and test with the Gradle wrapper (JDK 25):
+Changes of each release are listed on the [GitHub Releases](https://github.com/cip4/xJdfLib/releases) page. Read
+them before upgrading. A release whose text starts with `BREAKING:` contains incompatible API changes and describes
+what to use instead.
 
-```bash
-./gradlew build     # compile, generate schema classes, test, create jars
-./gradlew test      # run the tests
-./gradlew javadoc   # generate the API documentation in build/docs/javadoc
-./gradlew test --tests "org.cip4.lib.xjdf.type.*"
-```
+## Contributing
 
-JAXB classes are generated from `jdfschema_2_x.xsd` and `binding.xjb` into `src/generated`; never edit them by hand.
-
-## Maintainers: release a version
-
-Pushing a `X.Y.Z` tag builds, publishes to the Central Maven Repository and creates a GitHub release:
-
-```bash
-git tag -a 2.3.25 -m "Release 2.3.25"
-git push origin 2.3.25
-```
-
-The GitHub release text is generated automatically from the pull request titles, so keep the PR titles
-meaningful. Publication to Maven Central can take up to two hours. To withdraw a broken release:
-
-```bash
-git tag -d 2.3.25
-git push origin :refs/tags/2.3.25
-```
+To build xJdfLib, work on the schema classes, open a pull request or publish a release, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Links
 
@@ -352,4 +337,5 @@ git push origin :refs/tags/2.3.25
 - Maven Central: https://central.sonatype.com/artifact/org.cip4.lib.xjdf/xJdfLib
 - API documentation: https://javadoc.io/doc/org.cip4.lib.xjdf/xJdfLib
 - Release notes: https://github.com/cip4/xJdfLib/releases
+- Contributing: https://github.com/cip4/xJdfLib/blob/main/CONTRIBUTING.md
 - License: https://github.com/cip4/xJdfLib/blob/main/LICENSE.md
