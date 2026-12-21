@@ -34,14 +34,6 @@ public class XJdfConstants {
     public static final String NAMESPACE_JDF20 = "http://www.CIP4.org/JDFSchema_2_0";
 
     /**
-     * Namespace XML.
-     *
-     * @deprecated Not used by xJdfLib; it will be removed in a future release.
-     */
-    @Deprecated(since = "2.3", forRemoval = true)
-    public static final String NAMESPACE_W3_XML = "http://www.w3.org/2001/XMLSchema";
-
-    /**
      * A map containing all XJDF schemas as byte arrays. The map is unmodifiable.
      */
     public static final Map<Version, byte[]> XJDF_XSD_BYTES = loadXJdfXsdByteArray();

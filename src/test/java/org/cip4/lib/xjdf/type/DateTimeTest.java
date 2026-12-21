@@ -2,7 +2,6 @@ package org.cip4.lib.xjdf.type;
 
 import org.junit.jupiter.api.Test;
 
-import java.text.ParseException;
 import java.time.ZoneId;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -129,8 +128,8 @@ public class DateTimeTest {
 
 	@Test
 	public void createDateTimeInvalid() {
-		assertThrows(ParseException.class, () -> new DateTime("not a date"));
-		assertThrows(ParseException.class, () -> new DateTime(""));
+		assertThrows(IllegalArgumentException.class, () -> new DateTime("not a date"));
+		assertThrows(IllegalArgumentException.class, () -> new DateTime(""));
 	}
 
 	@Test

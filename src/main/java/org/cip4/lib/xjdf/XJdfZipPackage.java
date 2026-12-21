@@ -6,8 +6,6 @@ import org.cip4.lib.xjdf.exception.XJdfValidationException;
 import org.cip4.lib.xjdf.type.URI;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
@@ -76,16 +74,11 @@ public class XJdfZipPackage {
      *
      * @param zipArchive The archive as byte array.
      *
-     * @throws IOException in case the archive cannot be read.
-     * @throws XJdfPackagerException in case the archive does not contain exactly one XJDF document.
+     * @throws XJdfPackagerException in case the archive cannot be read or does not contain exactly one XJDF
+     *     document.
      */
-    public XJdfZipPackage(final byte[] zipArchive) throws IOException, XJdfPackagerException {
-        Map<URI, byte[]> entries;
-        try {
-            entries = ZipArchive.read(zipArchive);
-        } catch (URISyntaxException e) {
-            throw new XJdfPackagerException("The archive contains an entry name that is not a valid URI.", e);
-        }
+    public XJdfZipPackage(final byte[] zipArchive) throws XJdfPackagerException {
+        Map<URI, byte[]> entries = XJmfZipPackage.readArchive(zipArchive);
 
         URI xjdfEntry = findSingleXjdfEntry(entries);
 
@@ -184,9 +177,9 @@ public class XJdfZipPackage {
      * @param uri The uri as string.
      * @return The file as byte array.
      *
-     * @throws URISyntaxException in case the string is not a valid URI.
+     * @throws IllegalArgumentException in case the string is not a valid URI.
      */
-    public byte[] getFile(final String uri) throws URISyntaxException {
+    public byte[] getFile(final String uri) {
         return getFile(new URI(uri));
     }
 
@@ -205,10 +198,10 @@ public class XJdfZipPackage {
      *
      * @return The zip packaged files as byte array.
      *
-     * @throws IOException in case the archive cannot be written.
+     * @throws XJdfPackagerException in case the archive cannot be written.
      */
-    public byte[] packageFiles() throws IOException {
-        return ZipArchive.write(files);
+    public byte[] packageFiles() throws XJdfPackagerException {
+        return XJmfZipPackage.writeArchive(files);
     }
 
     /**
@@ -225,17 +218,12 @@ public class XJdfZipPackage {
         if (jobId != null && !jobId.isEmpty()) {
             try {
                 return new URI(jobId + XJDF_EXTENSION);
-            } catch (URISyntaxException e) {
+            } catch (IllegalArgumentException e) {
                 // fall through to the fallback name
             }
         }
 
-        try {
-            return new URI("document" + XJDF_EXTENSION);
-        } catch (URISyntaxException e) {
-            // unreachable: the fallback name is a valid URI
-            throw new IllegalStateException(e);
-        }
+        return new URI("document" + XJDF_EXTENSION);
     }
 
     /**

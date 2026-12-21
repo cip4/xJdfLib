@@ -1,11 +1,11 @@
 /**
- * Checked exceptions thrown by xJdfLib.
+ * Exceptions thrown by xJdfLib.
  *
  * <p>
- * Most exceptions are checked and carry a human readable message. Many wrap the underlying cause (for example a
- * JAXB or XML exception) and expose it through {@link java.lang.Throwable#getCause()}. The exception to that rule is
- * {@link org.cip4.lib.xjdf.exception.XJdfInitException}, which is an unchecked
- * {@link java.lang.IllegalArgumentException} because a failed initialization cannot be recovered from.
+ * All library exceptions are unchecked and extend {@link org.cip4.lib.xjdf.exception.XJdfException}, so a single
+ * catch block is enough to handle every error raised by xJdfLib. The message is human readable; exceptions that
+ * wrap an underlying failure (for example a JAXB or XML exception) expose it through
+ * {@link java.lang.Throwable#getCause()}.
  * </p>
  *
  * <ul>

@@ -3,7 +3,7 @@ package org.cip4.lib.xjdf.exception;
 /**
  * Thrown when an operation on an XJMF message is invalid, for example adding a message of an unsupported type.
  */
-public class XJmfMessageException extends Exception {
+public class XJmfMessageException extends XJdfException {
 
     /**
      * Constructor.

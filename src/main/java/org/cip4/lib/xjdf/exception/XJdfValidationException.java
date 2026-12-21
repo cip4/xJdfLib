@@ -7,7 +7,7 @@ package org.cip4.lib.xjdf.exception;
  * The message contains the individual violations, separated by line breaks.
  * </p>
  */
-public class XJdfValidationException extends Exception {
+public class XJdfValidationException extends XJdfException {
 
     /**
      * Creates an exception with a detail message.

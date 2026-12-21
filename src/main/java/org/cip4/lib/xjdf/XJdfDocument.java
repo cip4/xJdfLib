@@ -17,7 +17,6 @@ import jakarta.xml.bind.JAXBElement;
 
 import javax.xml.namespace.QName;
 import java.nio.charset.StandardCharsets;
-import java.text.ParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -369,9 +368,9 @@ public class XJdfDocument {
      * @param <T> The target type.
      * @return The typed value.
      *
-     * @throws ParseException in case the value cannot be converted to the target type.
+     * @throws IllegalArgumentException in case the value cannot be converted to the target type.
      */
-    public <T> T getGeneralID(String idUsage, Class<T> type) throws ParseException {
+    public <T> T getGeneralID(String idUsage, Class<T> type) {
 
         // get general id
         GeneralID generalID = getGeneralID(idUsage);

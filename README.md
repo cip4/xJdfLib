@@ -60,8 +60,8 @@ XJdfConstants.AGENT_VERSION = "1.2.34";
 XJdfConstants.DEVICE_ID = "PREVIEW_SERVICE";
 ```
 
-The examples below omit exception handling. `toXml()`, the parsers and some document helpers throw checked
-exceptions such as `XJdfParseException`, `XJdfValidationException` and `XJdfDocumentException`.
+All errors raised by xJdfLib are unchecked and extend `XJdfException` — there are no checked exceptions, so
+catching a single type is enough. The `throws` clauses and `@throws` Javadoc still document what can fail.
 
 > `org.cip4.lib.xjdf.type.URI` is the XJDF URI type. It is not `java.net.URI`.
 

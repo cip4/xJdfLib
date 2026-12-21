@@ -1,9 +1,9 @@
 package org.cip4.lib.xjdf.exception;
 
 /**
- * Exception related to the XJDF Document processing.
+ * Thrown when an operation on an XJDF document is invalid, for example adding a resource of the wrong type.
  */
-public class XJdfDocumentException extends RuntimeException {
+public class XJdfDocumentException extends XJdfException {
 
     /**
      * Constructor.

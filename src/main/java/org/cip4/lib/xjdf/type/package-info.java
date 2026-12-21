@@ -43,10 +43,6 @@
  *         <td>space separated integers</td>
  *     </tr>
  *     <tr>
- *         <td>{@link org.cip4.lib.xjdf.type.NMTokens}</td>
- *         <td>space separated NMTOKEN values</td>
- *     </tr>
- *     <tr>
  *         <td>{@link org.cip4.lib.xjdf.type.URI}</td>
  *         <td>xs:anyURI</td>
  *     </tr>

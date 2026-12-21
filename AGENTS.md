@@ -75,6 +75,9 @@ Never commit that file unless the schema update is the point of the change.
   Assertions use JUnit `Assertions` (no Hamcrest).
 - Keep public API changes backwards compatible unless the change is explicitly a breaking release.
   Return `null` for absent values where the existing API does so; do not switch to `Optional` in public signatures.
+- Library exceptions are unchecked and extend `org.cip4.lib.xjdf.exception.XJdfException`. Do not introduce new
+  checked exceptions in public signatures; keep the existing `throws` clauses and `@throws` Javadoc as
+  documentation.
 - Do not add comments to code unless they explain non-obvious behaviour.
 - Do not reintroduce Codecov, dependabot, or references to reusable workflows in `cip4/.github`.
 
